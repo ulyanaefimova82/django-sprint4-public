@@ -1,22 +1,22 @@
 """Public pages and author-only editing for Blogicum."""
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Q
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .forms import CommentForm, PostForm, ProfileForm
 from .models import Category, Comment, Post, User
-from .queries import published_posts
+from .queries import published_posts, with_comment_count
 
 POSTS_ON_MAIN_PAGE = 10
 
 
 def _page(request, posts):
-    posts = posts.select_related('author', 'category', 'location').annotate(
-        comment_count=Count('comments'),
-    ).order_by('-pub_date', '-pk')
+    posts = with_comment_count(
+        posts.select_related('author', 'category', 'location'),
+    )
     return Paginator(posts, POSTS_ON_MAIN_PAGE).get_page(
         request.GET.get('page'),
     )
@@ -94,6 +94,7 @@ def create_post(request):
     return render(request, 'blog/create.html', {'form': form})
 
 
+@login_required
 def edit_post(request, post_id):
     """Edit a post only if the current user owns it."""
     post = _visible_post(request, post_id)

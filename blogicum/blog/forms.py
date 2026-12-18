@@ -5,11 +5,14 @@ from .models import Comment, Post, User
 
 
 class PostForm(forms.ModelForm):
-    """Edit a publication without changing its author or moderation state."""
+    """Edit a post and its publication settings without changing its author."""
 
     class Meta:
         model = Post
-        fields = ('title', 'text', 'pub_date', 'location', 'category', 'image')
+        fields = (
+            'title', 'text', 'pub_date', 'location', 'category', 'image',
+            'is_published',
+        )
         widgets = {'pub_date': forms.DateTimeInput(attrs={
             'type': 'datetime-local',
         }, format='%Y-%m-%dT%H:%M:%S')}
